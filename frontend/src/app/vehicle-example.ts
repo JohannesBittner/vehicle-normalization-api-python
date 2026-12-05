@@ -5,16 +5,16 @@ export interface VehicleExample {
   payload: VehicleRequest;
 }
 
-// Auszug aus tests/sample_data.json. Aufgenommen sind nur Fälle, die das Formular überhaupt absendet: 
+// Angelehnt an tests/sample_data.json. Aufgenommen sind nur Fälle, die das Formular überhaupt absendet: 
 // Negativer Hubraum, Leistung 0 und unbekannte Fahrzeugtypen werden im Browser bzw. im Dropdown schon vorher verhindert und bleiben den Backend-Tests überlassen.
 export const VEHICLE_EXAMPLES: VehicleExample[] = [
   {
     label: 'PKW: VW-Alias, unsauberes Whitespace im Modell',
-    payload: { vehicle_type: 'car', brand: 'vw', model: 'golf   VIII', vin: 'WVWZZZ1JZXW000001', displacement_ccm: 1984, power_kw: 150 },
+    payload: { vehicle_type: 'car', brand: 'vw', model: 'golf   viii', vin: 'WVWZZZ1JZXW000001', displacement_ccm: 1984, power_kw: 150 },
   },
   {
     label: 'PKW: Rechtsformzusatz „AG“ wird entfernt',
-    payload: { vehicle_type: 'car', brand: 'Volkswagen AG', model: 'golf VIII', vin: 'WVWZZZ1JZXW000003', displacement_ccm: 1984, power_kw: 150 },
+    payload: { vehicle_type: 'car', brand: 'Volkswagen AG', model: 'golf Viii', vin: 'WVWZZZ1JZXW000003', displacement_ccm: 1984, power_kw: 150 },
   },
   {
     label: 'PKW: Mercedes mit Leerzeichen statt Bindestrich',
@@ -30,7 +30,7 @@ export const VEHICLE_EXAMPLES: VehicleExample[] = [
   },
   {
     label: 'PKW: BMW als ausgeschriebene Langform',
-    payload: { vehicle_type: 'car', brand: 'Bayerische Motoren Werke', model: '3er', vin: 'WVWZZZ1JZXW000000', displacement_ccm: 1998, power_kw: 140 },
+    payload: { vehicle_type: 'car', brand: 'Bayerische Motoren Werke', model: '3ER', vin: 'WVWZZZ1JZXW000000', displacement_ccm: 1998, power_kw: 140 },
   },
   {
     label: 'PKW: unbekannte Marke (nur Title Case)',
