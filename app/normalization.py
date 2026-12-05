@@ -97,11 +97,55 @@ def normalize_brand(raw_brand: str) -> str:
     return without_legal_suffix.title()
 
 
+# Römische Ziffern von I bis XXXIX. Bewusst streng gehalten, damit normale Wörter wie "civic" nicht fälschlich als Zahl erkannt werden.
+_ROMAN_NUMERAL = re.compile(r"(?:x{0,3})(?:ix|iv|v?i{0,3})", re.IGNORECASE)
+
+
+# BMW-Baureihen wie "3er", "5er", "7er" werden vom Hersteller selbst mit kleinem "er" geschrieben, deshalb bleibt diese Schreibweise erhalten.
+_SERIES_ER = re.compile(r"\d+er", re.IGNORECASE)
+
+
+# Bekannte Ausstattungs- und Motorkürzel, die vollständig groß geschrieben werden. 
+# Bewusst eine Liste gewählt, anstatt einer allgemeinen Regel ("kurze Wörter groß"), weil sonst auch "Pro" oder "Max" zu "PRO" bzw. "MAX" würden.
+_MODEL_SUFFIX_OVERRIDES: dict[str, str] = {
+    "gs": "GS",
+    "gt": "GT",
+    "gti": "GTI",
+    "gtd": "GTD",
+    "rs": "RS",
+    "xl": "XL",
+    "tdi": "TDI",
+    "tsi": "TSI",
+    "cdi": "CDI",
+}
+
+
+def _title_token(token: str) -> str:
+    """
+    Schreibt ein einzelnes Wort aus dem Modellnamen groß.
+    Bekannte Kürzel (z. B. "GS") und römische Ziffern (z. B. "VIII") werden vollständig großgeschrieben, 
+    BMW-Baureihen wie "3er" behalten das kleine "er". Alle anderen Wörter werden mit Title Case behandelt.
+    """
+    override = _MODEL_SUFFIX_OVERRIDES.get(token.lower())
+    if override:
+        return override
+    if _SERIES_ER.fullmatch(token):
+        return token.lower()
+    if token and _ROMAN_NUMERAL.fullmatch(token):
+        return token.upper()
+    return token.title()
+    
+
 def normalize_model(raw_model: str) -> str:
-    """Räumt Leerzeichen im Modellnamen auf und vereinheitlicht Groß-/Kleinschreibung."""
+    """
+    Räumt Leerzeichen im Modellnamen auf und vereinheitlicht Groß-/Kleinschreibung. 
+    Kurze Modellcodes wie "a3" werden komplett großgeschrieben, BMW-Baureihen wie "3er" behalten das kleine "er". 
+    Bei längeren Namen wird jedes Wort einzeln behandelt, damit römische Ziffern erhalten bleiben.
+    """
     cleaned = re.sub(r"\s+", " ", raw_model.strip())
-    # kurze Modellcodes wie "a3" komplett groß, alles andere Title Case
-    return cleaned.upper() if len(cleaned) <= 3 else cleaned.title()
+    if len(cleaned) <= 3 and not _SERIES_ER.fullmatch(cleaned):
+        return cleaned.upper()
+    return " ".join(_title_token(token) for token in cleaned.split(" "))
 
 
 def validate_vin(raw_vin: str) -> tuple[bool, str]:

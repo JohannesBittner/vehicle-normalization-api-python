@@ -1,0 +1,106 @@
+<h1>Vehicle Normalization API</h1>
+
+<label class="examples">
+  Beispiel laden
+  <select #exampleSelect (change)="loadExample(exampleSelect.value)">
+    <option value="">– Beispiel wählen –</option>
+    @for (example of examples; track $index) {
+      <option [value]="$index">{{ example.label }}</option>
+    }
+  </select>
+</label>
+
+<form [formGroup]="form" (ngSubmit)="onSubmit()">
+  <label>
+    Fahrzeugtyp
+    <select formControlName="vehicle_type">
+      <option value="car">PKW</option>
+      <option value="motorcycle">Motorrad</option>
+    </select>
+  </label>
+
+  <label>
+    Marke
+    <input formControlName="brand" />
+    @if (fieldErrors()['brand']) {
+      <small class="error">{{ fieldErrors()['brand'] }}</small>
+    }
+  </label>
+
+  <label>
+    Modell
+    <input formControlName="model" />
+    @if (fieldErrors()['model']) {
+      <small class="error">{{ fieldErrors()['model'] }}</small>
+    }
+  </label>
+
+  <label>
+    VIN
+    <input formControlName="vin" />
+    @if (fieldErrors()['vin']) {
+      <small class="error">{{ fieldErrors()['vin'] }}</small>
+    }
+  </label>
+
+  <label>
+    Hubraum (ccm)
+    <input type="number" formControlName="displacement_ccm" />
+    @if (fieldErrors()['displacement_ccm']) {
+      <small class="error">{{ fieldErrors()['displacement_ccm'] }}</small>
+    }
+  </label>
+
+  <label>
+    Leistung (kW)
+    <input type="number" formControlName="power_kw" />
+    @if (fieldErrors()['power_kw']) {
+      <small class="error">{{ fieldErrors()['power_kw'] }}</small>
+    }
+  </label>
+
+  <button type="submit" [disabled]="loading()">
+    {{ loading() ? 'Wird geprüft …' : 'Normalisieren' }}
+  </button>
+</form>
+
+@if (generalError()) {
+  <p class="error">{{ generalError() }}</p>
+}
+
+@if (result(); as r) {
+  <section class="result">
+    <h2>Ergebnis</h2>
+    <dl>
+      <dt>Marke</dt>
+      <dd>{{ r.brand }}</dd>
+      <dt>Modell</dt>
+      <dd>{{ r.model }}</dd>
+      <dt>VIN</dt>
+      <dd>
+        {{ r.vin }}
+        <span class="badge" [class.ok]="r.vin_valid" [class.warn]="!r.vin_valid">
+          {{ r.vin_valid ? 'gültig' : 'ungültig' }}
+        </span>
+      </dd>
+      <dt>Hubraum</dt>
+      <dd>
+        {{ r.displacement_ccm }} ccm
+        <span
+          class="badge"
+          [class.ok]="r.displacement_plausible"
+          [class.warn]="!r.displacement_plausible"
+        >
+          {{ r.displacement_plausible ? 'plausibel' : 'unplausibel für diesen Fahrzeugtyp' }}
+        </span>
+      </dd>
+      <dt>Leistung</dt>
+      <dd>
+        {{ r.power_kw }} kW
+        <span class="badge" [class.ok]="r.power_plausible" [class.warn]="!r.power_plausible">
+          {{ r.power_plausible ? 'plausibel' : 'unplausibel für diesen Fahrzeugtyp' }}
+        </span>
+      </dd>
+    </dl>
+  </section>
+}

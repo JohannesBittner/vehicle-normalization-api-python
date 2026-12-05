@@ -1,7 +1,6 @@
 # Vehicle Normalization API
 
-Kleiner Demonstrator einer typisierten Python-API zur Validierung und  Normalisierung strukturierter Fahrzeug-Stammdaten (Marke, Modell, Hubraum, Leistung, VIN) für PKW und Motorräder.
-Dient als Portfolio-Projekt für praktische FastAPI-Grunderfahrung kombiniert mit Normalisierungslogik aus dem Record-Linkage-/Entity-Resolution-Umfeld.
+Kleiner Demonstrator einer typisierten Python-API zur Validierung und  Normalisierung strukturierter Fahrzeug-Stammdaten (Marke, Modell, Hubraum, Leistung, VIN) für PKW und Motorräder. Dient als Portfolio-Projekt für praktische FastAPI-Grunderfahrung kombiniert mit Normalisierungslogik aus dem Record-Linkage-/Entity-Resolution-Umfeld. Ein kleines Angular-Frontend (`frontend/`) macht die API ohne `curl` ausprobierbar.
 
 ## Zweck
 
@@ -14,6 +13,7 @@ Hubraum/Leistung gegen fahrzeugtypspezifische Plausibilitätsbereiche prüft.
 
 - Python 3.13 (siehe `.python-version`)
 - Optional für den containerisierten Betrieb: [Docker Desktop](https://www.docker.com/products/docker-desktop/) (inkl. WSL 2 unter Windows)
+- Optional für das Frontend: Node.js (LTS) und die Angular CLI (`npm install -g @angular/cli`)
 
 ## Installation
 
@@ -71,7 +71,7 @@ Antwort:
 {
   "vehicle_type": "car",
   "brand": "Volkswagen",
-  "model": "Golf Viii",
+  "model": "Golf VIII",
   "vin": "WVWZZZ1JZXW000001",
   "vin_valid": true,
   "displacement_ccm": 1984,
@@ -84,6 +84,36 @@ Antwort:
 Für ein Motorrad genügt `"vehicle_type": "motorcycle"`.
 Weitere Beispiele inklusive Grenzfällen liegen in `tests/sample_data.json` und
 lassen sich mit `python tests/try_sample_data.py` (bei laufender API) automatisiert durchspielen.
+
+## Frontend (Angular)
+
+Das Verzeichnis `frontend/` enthält eine kleine Angular-Oberfläche, die `POST /normalize` aufruft und das Ergebnis samt Prüfhinweisen anzeigt.
+
+![Screenshot des Frontends](docs/frontend.png)
+
+Starten (die API muss parallel auf Port 8000 laufen, siehe oben):
+
+```bash
+cd frontend
+npm install
+ng serve
+```
+
+Danach ist die Oberfläche unter [http://localhost:4200](http://localhost:4200) erreichbar. Die API erlaubt per CORS nur `localhost:4200` und `127.0.0.1:4200`.
+
+Was die Oberfläche zeigt:
+
+- **Beispiele:** Ein Dropdown lädt Fälle, die an `tests/sample_data.json` angelehnt sind (Alias, Rechtsformzusatz, römische Ziffern, unplausible Werte, ungültige VIN).
+- **Prüfhinweise:** VIN, Hubraum und Leistung erscheinen mit Badges. Das passt zur Entscheidung, Plausibilität als Datenfeld statt als Fehler zu liefern.
+- **Fehler:** Validierungsfehler der API werden dem jeweiligen Feld zugeordnet. Behandelt werden beide 422-Formate (Pydantic-Fehlerliste und einfacher Text aus dem `except`-Block in `main.py`).
+- **Verbindung:** Ist die API nicht erreichbar, erscheint eine entsprechende Meldung.
+
+Tests des Frontends (der Watch-Modus lässt sich mit `q` beenden):
+
+```bash
+cd frontend
+ng test
+```
 
 ## Tests
 
@@ -114,6 +144,9 @@ Kurze Sammlung von Fehlern, über die man beim ersten Setup stolpern kann:
 |---|---|---|
 | `ModuleNotFoundError: No module named 'app'` bei `pytest` | Projektverzeichnis wird nicht automatisch zum Python-Pfad hinzugefügt | `python -m pytest -v` statt `pytest` verwenden |
 | `bash: docker: command not found` direkt nach der Docker-Installation | Terminal wurde vor der Installation gestartet und kennt den neuen `PATH`-Eintrag noch nicht | Terminal schließen und neu öffnen (ggf. VS Code neu starten) |
+| `This command is not available when running the Angular CLI outside a workspace` bei `ng serve` | Befehl im Projektstamm statt in `frontend/` ausgeführt | `cd frontend`, dann `ng serve` |
+| Frontend zeigt veraltete Ergebnisse (z. B. `Golf Viii`) | Auf Port 8000 antwortet ein älterer Container oder ein alter uvicorn-Prozess | Alte Instanz beenden (`docker stop vna-container` bzw. `Strg+C`), danach genau eine Instanz starten |
+| `pip install` bricht bei `pydantic-core` mit einem Rust-/Cargo-Fehler ab | Virtuelle Umgebung wurde mit einer neueren Python-Version als 3.13 angelegt | `.venv` löschen und mit `py -3.13 -m venv .venv` neu erstellen |
 
 ## Architekturentscheidung
 
@@ -144,3 +177,13 @@ Kurze Sammlung von Fehlern, über die man beim ersten Setup stolpern kann:
   `requirements.txt` wird vor dem App-Code kopiert, damit `pip install` nicht bei jeder Code-Änderung neu ausgeführt werden muss.
   Ein `HEALTHCHECK` fragt periodisch `/health` ab, damit Docker (bzw. Orchestrierungswerkzeuge) erkennen, ob der Container
   wirklich funktionsfähig ist und nicht nur der Prozess läuft.
+- **Angular-Frontend im selben Repository**:
+  Der Ordner `frontend/` liegt neben der API, damit beides gemeinsam versioniert wird. Die TypeScript-Typen in `vehicle.models.ts`
+  spiegeln die Pydantic-Schemas und sind von Hand gepflegt. Alternativ ließen sie sich aus `/openapi.json` generieren.
+
+## Bekannte Grenzen
+
+- **Modellnamen:** Die Normalisierung kennt römische Ziffern, BMW-Baureihen (`3er`) und eine kleine Liste von Kürzeln (`GS`, `GTI`, `TDI`, …). Herstellerspezifische Schreibweisen wie `320d` werden nicht abgedeckt (Ergebnis: `320D`). Dafür wäre eine Stammdatentabelle pro Marke nötig.
+- **Marken:** Die Alias-Tabelle und die Liste der Rechtsformzusätze sind bewusst klein und nicht vollständig.
+- **VIN:** Geprüft wird nur das Format (17 Zeichen, kein I/O/Q), keine Prüfziffer.
+- **Frontend:** Die Beispiele sind eine Kopie von Fällen aus `sample_data.json`, die API-Adresse ist fest auf `127.0.0.1:8000` gesetzt, und das Frontend läuft nur lokal über `ng serve` (kein Container).
