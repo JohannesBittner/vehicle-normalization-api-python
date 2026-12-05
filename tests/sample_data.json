@@ -1,19 +1,19 @@
 [
   {
     "description": "PKW: VW-Alias, unsauberes Whitespace im Modell, gültige VIN, plausible Werte",
-    "payload": {"vehicle_type": "car", "brand": "vw", "model": "golf   viii", "vin": "WVWZZZ1JZXW000001", "displacement_ccm": 1984, "power_kw": 150},
+    "payload": {"vehicle_type": "car", "brand": "vw", "model": "golf   VIII", "vin": "WVWZZZ1JZXW000001", "displacement_ccm": 1984, "power_kw": 150},
     "expected_status": 200,
-    "expected": {"brand": "Volkswagen", "model": "Golf Viii", "vin_valid": true, "displacement_plausible": true, "power_plausible": true}
+    "expected": {"brand": "Volkswagen", "model": "Golf VIII", "vin_valid": true, "displacement_plausible": true, "power_plausible": true}
   },
   {
     "description": "PKW: 'Volkswagen' bereits als Vollform -> identisches Ergebnis wie 'vw' (Abkürzung und Vollform müssen zusammenfallen)",
-    "payload": {"vehicle_type": "car", "brand": "Volkswagen", "model": "golf viii", "vin": "WVWZZZ1JZXW000002", "displacement_ccm": 1984, "power_kw": 150},
+    "payload": {"vehicle_type": "car", "brand": "Volkswagen", "model": "golf VIII", "vin": "WVWZZZ1JZXW000002", "displacement_ccm": 1984, "power_kw": 150},
     "expected_status": 200,
     "expected": {"brand": "Volkswagen"}
   },
   {
     "description": "PKW: Rechtsformzusatz 'AG' wird vor dem Alias-Abgleich entfernt -> gleiches Ergebnis wie 'vw'",
-    "payload": {"vehicle_type": "car", "brand": "Volkswagen AG", "model": "golf viii", "vin": "WVWZZZ1JZXW000003", "displacement_ccm": 1984, "power_kw": 150},
+    "payload": {"vehicle_type": "car", "brand": "Volkswagen AG", "model": "golf VIII", "vin": "WVWZZZ1JZXW000003", "displacement_ccm": 1984, "power_kw": 150},
     "expected_status": 200,
     "expected": {"brand": "Volkswagen"}
   },
@@ -51,7 +51,7 @@
     "description": "Motorrad: 'BMW Motorrad' als vollständige Bezeichnung -> normalisiert auf 'BMW'",
     "payload": {"vehicle_type": "motorcycle", "brand": "bmw motorrad", "model": "r 1250 gs", "vin": "WB10A0309LZ000001", "displacement_ccm": 1254, "power_kw": 100},
     "expected_status": 200,
-    "expected": {"brand": "BMW"}
+    "expected": {"brand": "BMW", "model": "R 1250 GS"}
   },
   {
     "description": "Unplausibel: 125ccm bei einem PKW (displacement_plausible=false, aber kein Request-Fehler)",
@@ -75,7 +75,7 @@
     "description": "PKW: BMW als ausgeschriebene Langform statt Abkürzung -> gleiches Ergebnis wie 'bmw'",
     "payload": {"vehicle_type": "car", "brand": "Bayerische Motoren Werke", "model": "3er", "vin": "WVWZZZ1JZXW000000", "displacement_ccm": 1998, "power_kw": 140},
     "expected_status": 200,
-    "expected": {"brand": "BMW"}
+    "expected": {"brand": "BMW", "model": "3er"}
   },
   {
     "description": "Ungültige VIN: enthält verbotenen Buchstaben 'I' (kein Request-Fehler, nur vin_valid=false)",
