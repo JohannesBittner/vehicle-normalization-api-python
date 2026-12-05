@@ -1,3 +1,5 @@
+<h1>Vehicle Normalization API</h1>
+
 <label class="examples">
   Beispiel laden
   <select #exampleSelect (change)="loadExample(exampleSelect.value)">
@@ -84,7 +86,11 @@
       <dt>Hubraum</dt>
       <dd>
         {{ r.displacement_ccm }} ccm
-        <span class="badge" [class.ok]="r.displacement_plausible" [class.warn]="!r.displacement_plausible">
+        <span
+          class="badge"
+          [class.ok]="r.displacement_plausible"
+          [class.warn]="!r.displacement_plausible"
+        >
           {{ r.displacement_plausible ? 'plausibel' : 'unplausibel für diesen Fahrzeugtyp' }}
         </span>
       </dd>

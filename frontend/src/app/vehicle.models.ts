@@ -1,12 +1,15 @@
-export type VehicleType = 'car' | 'motorcycle'
+// Typen spiegeln die Pydantic-Schemas in app/schemas.py. Sie sind hier von Hand gepflegt.
+// Alternativ ließen sie sich aus der OpenAPI-Beschreibung (/openapi.json) generieren.
+
+export type VehicleType = 'car' | 'motorcycle';
 
 export interface VehicleRequest {
-    vehicle_type: VehicleType;
-    brand: string;
-    model: string;
-    vin: string;
-    displacement_ccm: number;
-    power_kw: number;
+  vehicle_type: VehicleType;
+  brand: string;
+  model: string;
+  vin: string;
+  displacement_ccm: number;
+  power_kw: number;
 }
 
 export interface VehicleResponse {

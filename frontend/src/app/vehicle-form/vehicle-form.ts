@@ -2,8 +2,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { NormalizationApiService } from '../normalization-api.service';
-import {ValidationDetail, VehicleRequest, VehicleResponse, VehicleType} from '../vehicle.models';
-import { VEHICLE_EXAMPLES} from '../vehicle-example';
+import { VEHICLE_EXAMPLES } from '../vehicle-example';
+import { ValidationDetail, VehicleRequest, VehicleResponse, VehicleType } from '../vehicle.models';
 
 @Component({
   selector: 'app-vehicle-form',
@@ -25,10 +25,14 @@ export class VehicleForm {
   });
 
   readonly examples = VEHICLE_EXAMPLES;
+  readonly result = signal<VehicleResponse | null>(null);
+  readonly loading = signal(false);
+  readonly generalError = signal<string | null>(null);
+  readonly fieldErrors = signal<Record<string, string>>({});
 
   loadExample(index: string): void {
     if (index === '') {
-      return; // Platzhalter-Eintrag gewählt
+      return; // Wählt Platzhalter-Eintrag aus
     }
     const example = this.examples[Number(index)];
     if (!example) {
@@ -36,15 +40,11 @@ export class VehicleForm {
       return;
     }
     this.form.reset(example.payload);
-    this.result.set(null); 
+    // Ergebnis und Fehler der vorherigen Eingabe wird zurückgesetzt, damit die neue Eingabe sauber ist.
+    this.result.set(null);
     this.generalError.set(null);
-    this.fieldErrors.set({}); 
+    this.fieldErrors.set({});
   }
-
-  readonly result = signal<VehicleResponse | null>(null);
-  readonly loading = signal(false);
-  readonly generalError = signal<string | null>(null);
-  readonly fieldErrors = signal<Record<string, string>>({});
 
   onSubmit(): void {
     if (this.form.invalid) {
@@ -52,6 +52,7 @@ export class VehicleForm {
       return;
     }
     const value = this.form.getRawValue();
+    // Number() verengt den Typ von "number | null" auf "number". Die required-Validatoren stellen sicher, dass hier keine leeren Felder ankommen.
     const request: VehicleRequest = {
       ...value,
       displacement_ccm: Number(value.displacement_ccm),
@@ -76,6 +77,7 @@ export class VehicleForm {
   }
 
   private handleError(error: HttpErrorResponse): void {
+    // Status 0: Der Browser hat keine Antwort bekommen (Server aus oder CORS blockiert).
     if (error.status === 0) {
       this.generalError.set('API nicht erreichbar. Läuft das Backend auf Port 8000?');
       return;
@@ -90,6 +92,7 @@ export class VehicleForm {
         for (const item of detail as ValidationDetail[]) {
           const field = String(item.loc[item.loc.length - 1]);
           if (known.includes(field)) {
+            // Pydantic setzt vor eigene Fehlermeldungen "Value error, ", das stört in der Oberfläche.
             fields[field] = item.msg.replace(/^Value error, /, '');
           } else {
             general.push(item.msg);
@@ -101,7 +104,7 @@ export class VehicleForm {
         }
         return;
       }
-      // Format 2: dein except-Block in main.py -> einfacher String
+      // Format 2: einfacher Text aus dem except-Block in app/main.py
       if (typeof detail === 'string') {
         this.generalError.set(detail);
         return;

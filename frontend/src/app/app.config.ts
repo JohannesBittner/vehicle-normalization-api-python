@@ -4,6 +4,7 @@ import { provideHttpClient } from '@angular/common/http';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideHttpClient()
-  ]
+    // Stellt HttpClient bereit, sonst schlägt inject(HttpClient) im Service fehl.
+    provideHttpClient(),
+  ],
 };
