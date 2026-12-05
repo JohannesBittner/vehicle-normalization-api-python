@@ -42,12 +42,45 @@ def test_normalize_brand_strips_legal_suffix():
 
 
 def test_normalize_model_collapses_internal_whitespace():
-    assert normalize_model("golf   viii") == "Golf Viii"
+    """Mehrfache Leerzeichen im Modellnamen werden zu einem einzigen."""
+    assert normalize_model("grand   cherokee") == "Grand Cherokee"
+
+
+def test_roman_numerals_stay_uppercase():
+    """Römische Ziffern im Modell bleiben großgeschrieben."""
+    assert normalize_model("golf viii") == "Golf VIII"
+
+
+def test_words_that_look_like_roman_numerals_are_not_changed():
+    """Wörter wie 'civic' enthalten nur römische Buchstaben, sind aber keine Zahl."""
+    assert normalize_model("civic") == "Civic"
 
 
 def test_normalize_model_short_code_uppercased():
-    # kurze Codes wie "a3" wird komplett groß, alles andere normal Title Case
+    """Kurze Codes wie "a3" werden komplett groß, alles andere normal Title Case."""
     assert normalize_model("a3") == "A3"
+
+
+def test_bmw_series_keeps_lowercase_er():
+    """BMW-Baureihen behalten das kleine "er", auch in längeren Namen."""
+    assert normalize_model("3er") == "3er"
+    assert normalize_model("5ER touring") == "5er Touring"
+
+
+def test_short_model_codes_stay_uppercase():
+    """Kurze Codes wie "a3" bleiben komplett groß."""
+    assert normalize_model("a3") == "A3"
+
+
+def test_known_model_suffixes_are_uppercase():
+    """Bekannte Kürzel wie GS und GTI werden vollständig großgeschrieben."""
+    assert normalize_model("r 1250 gs") == "R 1250 GS"
+    assert normalize_model("golf gti") == "Golf GTI"
+
+
+def test_unknown_short_words_are_not_uppercased():
+    """Kurze Wörter, die kein bekanntes Kürzel sind, bleiben in Title Case."""
+    assert normalize_model("corolla pro") == "Corolla Pro"
 
 
 def test_validate_vin_accepts_valid_format():
@@ -102,7 +135,7 @@ def test_normalize_vehicle_record_car_end_to_end():
     assert result == {
         "vehicle_type": "car",
         "brand": "Volkswagen",
-        "model": "Golf Viii",
+        "model": "Golf VIII",
         "vin": "WVWZZZ1JZXW000001",
         "vin_valid": True,
         "displacement_ccm": 1984,
